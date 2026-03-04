@@ -1,0 +1,15 @@
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.csproj.AssemblyReference.cache
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.GeneratedMSBuildEditorConfig.editorconfig
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.AssemblyInfoInputs.cache
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.AssemblyInfo.cs
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.csproj.CoreCompileInputs.cache
+D:\Users\jurge\source\VAD\VadStreaming\bin\Debug\net8.0\VadStreaming.deps.json
+D:\Users\jurge\source\VAD\VadStreaming\bin\Debug\net8.0\VadStreaming.dll
+D:\Users\jurge\source\VAD\VadStreaming\bin\Debug\net8.0\VadStreaming.pdb
+D:\Users\jurge\source\VAD\VadStreaming\bin\Debug\net8.0\VadSharp.dll
+D:\Users\jurge\source\VAD\VadStreaming\bin\Debug\net8.0\VadSharp.pdb
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStrea.87B466F8.Up2Date
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.dll
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\refint\VadStreaming.dll
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\VadStreaming.pdb
+D:\Users\jurge\source\VAD\VadStreaming\obj\Debug\net8.0\ref\VadStreaming.dll
