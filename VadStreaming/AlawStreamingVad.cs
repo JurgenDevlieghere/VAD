@@ -50,15 +50,20 @@ public sealed class AlawStreamingVad : IDisposable
 
     // ── Streaming state ──────────────────────────────────────────────────────
 
-    private readonly float[] _windowBuffer = new float[WindowSize];
+    private readonly float[] _windowBuffer    = new float[WindowSize];
+    private readonly byte[]  _alawWindowBuffer = new byte[WindowSize];  // mirrors _windowBuffer, raw ALAW bytes
     private int   _bufferFill;       // samples currently stored in _windowBuffer
     private long  _totalSamples;     // total samples consumed since construction / last Reset
 
     private bool  _speaking;
+    private bool  _collecting;          // true while buffering potential / confirmed speech ALAW bytes
     private int   _speechCount;         // consecutive speech windows seen
     private int   _silenceCount;        // consecutive silence windows seen
     private long  _speechStartSample;   // sample offset where the current speech run began
     private long  _silenceStartSample;  // sample offset where the current silence run began
+
+    // Growing buffer for raw ALAW bytes; converted to array when SpeechEnded fires.
+    private readonly List<byte> _speechAlawBuffer = new();
 
     // ── Events ───────────────────────────────────────────────────────────────
 
@@ -149,7 +154,8 @@ public sealed class AlawStreamingVad : IDisposable
         int end = offset + count;
         for (int i = offset; i < end; i++)
         {
-            _windowBuffer[_bufferFill++] = AlawDecoder.DecodeSample(alawData[i]);
+            _alawWindowBuffer[_bufferFill] = alawData[i];
+            _windowBuffer[_bufferFill++]   = AlawDecoder.DecodeSample(alawData[i]);
             _totalSamples++;
 
             if (_bufferFill == WindowSize)
@@ -171,7 +177,8 @@ public sealed class AlawStreamingVad : IDisposable
         if (_bufferFill > 0)
         {
             // Zero-pad to a full window.
-            Array.Clear(_windowBuffer, _bufferFill, WindowSize - _bufferFill);
+            Array.Clear(_windowBuffer,    _bufferFill, WindowSize - _bufferFill);
+            Array.Clear(_alawWindowBuffer, _bufferFill, WindowSize - _bufferFill);
             _totalSamples += WindowSize - _bufferFill;
             ProcessWindow();
             _bufferFill = 0;
@@ -180,9 +187,12 @@ public sealed class AlawStreamingVad : IDisposable
         // If we were still speaking, close the segment.
         if (_speaking)
         {
-            _speaking = false;
+            _speaking   = false;
+            _collecting = false;
+            byte[] data = _speechAlawBuffer.ToArray();
+            _speechAlawBuffer.Clear();
             SpeechEnded?.Invoke(this, new VadSpeechEventArgs(
-                VadSpeechEventType.SpeechEnded, _totalSamples));
+                VadSpeechEventType.SpeechEnded, _totalSamples, data));
         }
     }
 
@@ -196,10 +206,12 @@ public sealed class AlawStreamingVad : IDisposable
         _bufferFill          = 0;
         _totalSamples        = 0;
         _speaking            = false;
+        _collecting          = false;
         _speechCount         = 0;
         _silenceCount        = 0;
         _speechStartSample   = 0;
         _silenceStartSample  = 0;
+        _speechAlawBuffer.Clear();
     }
 
     /// <inheritdoc/>
@@ -215,6 +227,11 @@ public sealed class AlawStreamingVad : IDisposable
 
         long windowStartSample = _totalSamples - WindowSize;
 
+        // If we are already collecting, absorb this window's raw ALAW bytes now
+        // (before any state change that might stop collection).
+        if (_collecting)
+            _speechAlawBuffer.AddRange(_alawWindowBuffer);
+
         if (prob >= _threshold)
         {
             // ── Speech frame ────────────────────────────────────────────────
@@ -223,7 +240,16 @@ public sealed class AlawStreamingVad : IDisposable
             if (!_speaking)
             {
                 if (_speechCount == 0)
+                {
                     _speechStartSample = windowStartSample;
+
+                    // Start collecting from the very first speech-candidate window.
+                    if (!_collecting)
+                    {
+                        _collecting = true;
+                        _speechAlawBuffer.AddRange(_alawWindowBuffer);
+                    }
+                }
 
                 _speechCount++;
 
@@ -241,6 +267,13 @@ public sealed class AlawStreamingVad : IDisposable
             // ── Silence frame ────────────────────────────────────────────────
             _speechCount = 0;
 
+            if (!_speaking && _collecting)
+            {
+                // False-start: discard buffered bytes and stop collecting.
+                _speechAlawBuffer.Clear();
+                _collecting = false;
+            }
+
             if (_speaking)
             {
                 if (_silenceCount == 0)
@@ -252,8 +285,11 @@ public sealed class AlawStreamingVad : IDisposable
                 {
                     _speaking      = false;
                     _silenceCount  = 0;
+                    _collecting    = false;
+                    byte[] data    = _speechAlawBuffer.ToArray();
+                    _speechAlawBuffer.Clear();
                     SpeechEnded?.Invoke(this, new VadSpeechEventArgs(
-                        VadSpeechEventType.SpeechEnded, _silenceStartSample));
+                        VadSpeechEventType.SpeechEnded, _silenceStartSample, data));
                 }
             }
         }

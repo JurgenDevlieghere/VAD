@@ -26,9 +26,18 @@ public sealed class VadSpeechEventArgs : EventArgs
     /// </summary>
     public TimeSpan TimeOffset => TimeSpan.FromSeconds((double)SampleOffset / AlawStreamingVad.SampleRate);
 
-    internal VadSpeechEventArgs(VadSpeechEventType eventType, long sampleOffset)
+    /// <summary>
+    /// The raw G.711 A-law bytes of the detected speech segment, from the first
+    /// speech window through the confirming silence window.
+    /// Only populated for <see cref="VadSpeechEventType.SpeechEnded"/> events;
+    /// <c>null</c> for <see cref="VadSpeechEventType.SpeechStarted"/>.
+    /// </summary>
+    public byte[]? AlawData { get; }
+
+    internal VadSpeechEventArgs(VadSpeechEventType eventType, long sampleOffset, byte[]? alawData = null)
     {
         EventType    = eventType;
         SampleOffset = sampleOffset;
+        AlawData     = alawData;
     }
 }

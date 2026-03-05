@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VadStreaming")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+813a1878e4f0b7541dbad32f82aa60c8af0761dc")]
 [assembly: System.Reflection.AssemblyProductAttribute("VadStreaming")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VadStreaming")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
